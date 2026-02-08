@@ -1,0 +1,6 @@
+# Pre-compiled Python code
+__pycache__/
+
+# Rust nonsense
+target/
+Cargo.lock

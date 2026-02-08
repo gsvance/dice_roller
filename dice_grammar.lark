@@ -1,0 +1,30 @@
+// dice_grammar.lark
+// Full grammar specification for the dice expression parser
+
+// If we parse math operations in this recursive manner, then evaluating them
+// with left-to-right associativity within the resulting tree is super easy
+ expression : term | expression ADD_OP term
+      ?term : factor | term MUL_OP factor
+
+     factor : filter | value
+
+// Parse dice rolls to make left-to-right associativity of filtering easy
+// The "d" operator has NO automatic associativity and MUST use parens
+// For example, 2d4d10 is an error but (2d4)d10 and 2d(4d10) are allowed
+    ?filter : roll | filter FILTER_OP [value]
+       roll : [value] DICE_OP value
+
+      value : INTEGER | paren
+     ?paren : SIGN? "(" expression ")"
+
+// Operators for arithmetic and dice rolls
+     ADD_OP : "+" | "-"
+     MUL_OP : "*" | "/" | "%"
+  FILTER_OP : "DL"i | "DH"i | "KL"i | "KH"i
+    DICE_OP : "d"i
+
+    INTEGER : SIGN? ("0".."9")+
+       SIGN : "+" | "-"
+
+  WHITESPACE : /[ \t\f\r\n]/+
+%ignore WHITESPACE
